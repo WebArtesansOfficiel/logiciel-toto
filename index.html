@@ -8,6 +8,8 @@
     <style>
         :root {
             --couleur-contrat: #EC407A;
+            --couleur-devis: #7CB69F;
+            --couleur-facture: #FFB300;
             --fond-overlay: rgba(0,0,0,0.55);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -51,10 +53,9 @@
         }
         .bandeau {
             display: flex;
-            justify-content: center;
-            text-align: center;
             flex-direction: column;
-            gap: 0.8rem;
+            align-items: center;
+            gap: 1rem;
         }
         .titre-principal {
             font-family: 'Quicksand', sans-serif;
@@ -63,17 +64,59 @@
             color: black;
             text-transform: uppercase;
             letter-spacing: 3px;
+            text-align: center;
         }
         .info-sans-roulotte {
             background: rgba(0,0,0,0.1);
             border-radius: 40px;
-            padding: 0.5rem 1rem;
-            font-size: 0.9rem;
+            padding: 0.3rem 1rem;
+            font-size: 0.85rem;
             font-weight: 600;
             color: #2C1810;
             border: 1px solid #c0a080;
             width: fit-content;
             margin: 0 auto;
+        }
+        .boutons-container {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .btn-devis {
+            background: var(--couleur-devis);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.8rem;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .btn-devis:hover {
+            background: #5a8f78;
+            transform: scale(1.02);
+        }
+        .btn-facture {
+            background: var(--couleur-facture);
+            color: #2C1810;
+            border: none;
+            padding: 0.6rem 1.8rem;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .btn-facture:hover {
+            background: #e0a000;
+            transform: scale(1.02);
         }
         .carte-contrat {
             background: rgba(255, 250, 235, 0.98);
@@ -127,7 +170,6 @@
             cursor: text;
             min-height: 34px;
         }
-        /* Texte fixe non modifiable par l'utilisateur */
         .texte-fixe {
             margin: 0.5rem 0;
             color: #2C1810;
@@ -252,6 +294,10 @@
     <div class="carte-magique bandeau">
         <div class="titre-principal">CONTRAT DE SPECTACLE</div>
         <div class="info-sans-roulotte">✦ Sans roulotte – organisation fixe ✦</div>
+        <div class="boutons-container">
+            <button class="btn-devis" onclick="window.location.href='devis.html'">📄 DEVIS</button>
+            <button class="btn-facture" onclick="window.location.href='facture.html'">🧾 FACTURE</button>
+        </div>
     </div>
 
     <div class="carte-contrat">
@@ -316,7 +362,6 @@
 
             <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true"></div></div>
 
-            <!-- Signatures -->
             <div class="signature-container">
                 <div class="signature-box">
                     <h4>Signature de l'Organisateur</h4>
@@ -334,7 +379,6 @@
                 </div>
             </div>
 
-            <!-- Validation -->
             <div class="validation-block">
                 <div class="checkbox-line" onclick="toggleCheckbox()">
                     <input type="checkbox" id="approvalCheckbox">
@@ -357,7 +401,6 @@
 </div>
 
 <script>
-    // Signatures
     let drawing = false;
     let currentCanvas = null;
     let currentCtx = null;
@@ -436,7 +479,6 @@
         ctx.beginPath();
     };
     
-    // Horodatage
     function updateTimestamp() {
         const now = new Date();
         const formatted = now.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -449,7 +491,6 @@
     };
     setInterval(() => { if(document.getElementById('approvalCheckbox').checked) updateTimestamp(); }, 1000);
     
-    // Sauvegarde
     window.saveContract = function() {
         if(!document.getElementById('approvalCheckbox').checked) {
             alert("Veuillez cocher la case « LU ET APPROUVÉ » avant de valider le contrat.");
