@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Contrat - Récré Magic</title>
+    <title>Contrats - Récré Magic</title>
     <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --couleur-contrat: #1e0e49;
-            --couleur-devis: #485212;
-            --couleur-facture: rgb(74, 78, 19);
+            --couleur-contrat1: #1e0e49;
+            --couleur-contrat2: #2c6e2c;
             --fond-overlay: rgba(0,0,0,0.55);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -66,72 +65,66 @@
             letter-spacing: 3px;
             text-align: center;
         }
-        .info-sans-roulotte {
-            background: rgba(0,0,0,0.1);
-            border-radius: 40px;
-            padding: 0.3rem 1rem;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #2C1810;
-            border: 1px solid #c0a080;
-            width: fit-content;
+        .contrat-selector {
+            text-align: center;
             margin: 0 auto;
         }
-        .boutons-container {
-            display: flex;
-            gap: 1rem;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-top: 0.5rem;
+        .dropdown {
+            position: relative;
+            display: inline-block;
         }
-        .btn-devis {
-            background: var(--couleur-devis);
+        .btn-contrat {
+            background: #7a5c3e;
             color: white;
             border: none;
-            padding: 0.6rem 1.8rem;
+            padding: 0.8rem 2rem;
             border-radius: 50px;
             font-family: 'Quicksand', sans-serif;
             font-weight: bold;
-            font-size: 1rem;
+            font-size: 1.2rem;
             cursor: pointer;
             transition: 0.2s;
             box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-        .btn-devis:hover {
-            background: #5a8f78;
+        .btn-contrat:hover {
+            background: #5a3e2a;
             transform: scale(1.02);
         }
-        .btn-facture {
-            background: var(--couleur-facture);
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f0e0;
+            min-width: 220px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .dropdown-content a {
             color: #2C1810;
-            border: none;
-            padding: 0.6rem 1.8rem;
-            border-radius: 50px;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
             font-family: 'Quicksand', sans-serif;
-            font-weight: bold;
-            font-size: 1rem;
+            font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
         }
-        .btn-facture:hover {
-            background: #e0a000;
-            transform: scale(1.02);
+        .dropdown-content a:hover {
+            background-color: #e8dccc;
+        }
+        .show {
+            display: block;
         }
         .carte-contrat {
             background: rgba(255, 250, 235, 0.98);
             border-radius: 45px;
             padding: 1.8rem;
             box-shadow: 0 15px 30px rgba(0,0,0,0.2);
-            border-left: 12px solid var(--couleur-contrat);
-        }
-        .titre-document {
-            font-size: 1.6rem;
-            font-weight: 700;
-            margin-bottom: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            border-left: 12px solid;
         }
         .document-reel {
             background: #fffef7;
@@ -142,14 +135,60 @@
             font-size: 0.9rem;
             line-height: 1.45;
             color: #2C1810;
+            position: relative;
+            min-height: 300px;
+            text-align: justify;
+        }
+        .logo-coin {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            height: 190px;
+            width: auto;
+            border-radius: 12px;
+            border: 2px solid #c0a080;
+            background: white;
+            padding: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            z-index: 5;
+        }
+        .contenu-avec-logo {
+            padding-top: 160px;
+        }
+        .titre-spectacle {
+            cursor: pointer;
+            background: #fff9ef;
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            transition: 0.2s;
+            border: 1px solid #c0a080;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+        .titre-spectacle:hover {
+            background: #f5e6cc;
+            border-color: #1e0e49;
+        }
+        .contrat-certifie {
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            background: #1e0e49;
+            display: inline-block;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            color: white;
+            margin-bottom: 0.8rem;
         }
         .doc-section {
             margin-bottom: 1.2rem;
-            border-left: 3px solid #EC407A;
+            border-left: 3px solid;
             padding-left: 0.8rem;
         }
         .doc-ligne {
-            margin-bottom: 0.6rem;
+            margin-bottom: 0.8rem;
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
@@ -161,18 +200,35 @@
         }
         .doc-champ {
             flex: 1;
-            background: #fff9ef;
-            border: 2px dotted #EC407A;
-            border-radius: 25px;
-            padding: 5px 10px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #c0a080;
+            padding: 6px 8px;
             font-family: inherit;
             font-size: 0.85rem;
             cursor: text;
-            min-height: 34px;
+            transition: all 0.2s ease;
+            color: #2C1810;
+        }
+        .doc-champ:hover {
+            border-bottom-color: currentColor;
+            background: rgba(0,0,0,0.03);
+        }
+        .doc-champ:focus {
+            outline: none;
+            border-bottom-width: 2px;
+            background: rgba(0,0,0,0.05);
+        }
+        .doc-champ:empty:before {
+            content: attr(placeholder);
+            color: #b0a088;
+            font-style: italic;
         }
         .texte-fixe {
             margin: 0.5rem 0;
             color: #2C1810;
+            padding: 8px 0;
+            text-align: justify;
         }
         .signature-container {
             display: flex;
@@ -183,7 +239,7 @@
         .signature-box {
             flex: 1;
             background: white;
-            border: 2px dotted #EC407A;
+            border: 1px solid #c0a080;
             border-radius: 20px;
             padding: 0.8rem;
             text-align: center;
@@ -210,8 +266,8 @@
             justify-content: center;
         }
         .sign-btn {
-            background: #dcc8a8;
-            border: none;
+            background: #e8dccc;
+            border: 1px solid #c0a080;
             padding: 4px 12px;
             border-radius: 20px;
             font-size: 0.7rem;
@@ -234,10 +290,9 @@
             cursor: pointer;
         }
         .checkbox-line input {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             cursor: pointer;
-            accent-color: #7CB69F;
         }
         .checkbox-line label {
             font-weight: 700;
@@ -252,7 +307,7 @@
             padding: 10px;
             border-radius: 16px;
             margin-top: 8px;
-            border-left: 3px solid #EC407A;
+            border-left: 3px solid;
         }
         .timestamp {
             font-size: 0.7rem;
@@ -262,10 +317,10 @@
             font-family: monospace;
         }
         .btn-save {
-            background: #7CB69F;
+            background: #7a5c3e;
             color: white;
             border: none;
-            padding: 10px 16px;
+            padding: 12px 20px;
             border-radius: 40px;
             font-family: 'Quicksand', sans-serif;
             font-weight: bold;
@@ -273,6 +328,10 @@
             cursor: pointer;
             margin-top: 20px;
             width: 100%;
+            transition: 0.2s;
+        }
+        .btn-save:hover {
+            background: #5a3e2a;
         }
         .pied-page {
             text-align: center;
@@ -281,122 +340,90 @@
             font-size: 0.75rem;
         }
         hr { margin: 15px 0; border-color: #e0c8a8; }
+        .dropdown-titre {
+            position: absolute;
+            background-color: #f9f0e0;
+            min-width: 220px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 20;
+            border-radius: 20px;
+            overflow: hidden;
+            display: none;
+        }
+        .dropdown-titre a {
+            color: #2C1810;
+            padding: 10px 16px;
+            text-decoration: none;
+            display: block;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .dropdown-titre a:hover {
+            background-color: #e8dccc;
+        }
+        .relative {
+            position: relative;
+            display: inline-block;
+        }
         @media (max-width: 800px) {
             body { padding: 1rem; }
             .titre-principal { font-size: 1.5rem; }
             .doc-label { min-width: 130px; }
             .signature-container { flex-direction: column; }
+            .logo-coin { height: 120px; top: 10px; left: 10px; }
+            .contenu-avec-logo { padding-top: 110px; }
+            .titre-spectacle { font-size: 1.1rem; }
         }
     </style>
 </head>
 <body>
 <div class="app-wrapper">
     <div class="carte-magique bandeau">
-        <div class="titre-principal">CONTRAT DE SPECTACLE</div>
-        
-        <div class="boutons-container">
-            <button class="btn-devis" onclick="window.location.href='devis.html'">📄 DEVIS</button>
-            <button class="btn-facture" onclick="window.location.href='facture.html'">🧾 FACTURE</button>
+        <div class="titre-principal">GESTION CONTRATS</div>
+    </div>
+
+    <div class="contrat-selector">
+        <div class="dropdown">
+            <button class="btn-contrat" onclick="toggleDropdown()">📑 CHOISIR UN CONTRAT ▼</button>
+            <div id="contratDropdown" class="dropdown-content">
+                <a onclick="chargerContrat(1)">Contrat 1 - « DU COUP on vient chez vous »</a>
+                <a onclick="chargerContrat(2)">Contrat 2 - « Du coup, On revient chez vous »</a>
+            </div>
         </div>
     </div>
 
-    <div class="carte-contrat">
-        <div class="titre-document"><span>📄</span> Contrat <span style="font-size:0.7rem; margin-left:auto;">✎ Remplissez les zones roses</span></div>
-        <div class="document-reel">
-            <p style="font-weight:bold; text-align:center;">« DU COUP on vient chez vous »<br>DE LA COMPAGNIE RECRE MAGIC</p>
-
-            <div class="doc-section">
-                <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
-                <div class="doc-ligne"><span class="doc-label">Organisateur :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Adresse :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Tél / Email :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Qualité :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <p><strong>Ci-après "l'Organisateur" <span style="margin-left: 300px;">06 71 52 50 89</span></strong></p>
-            </div>
-
-            <div class="doc-section">
-                <p><strong>ET :</strong></p>
-                <div class="doc-ligne"><span class="doc-label">Compagnie / Artiste :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Représentée par :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <p><strong>Ci-après "l'Artiste"</strong></p>
-            </div>
-
-            <div class="doc-section">
-                <p><strong>  – DATE ET LIEU</strong></p>
-                <div class="doc-ligne"><span class="doc-label">Date :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Lieu :</span> <div class="doc-champ" contenteditable="true"></div></div>
-                <div class="doc-ligne"><span class="doc-label">Heure arrivée / début :</span> <div class="doc-champ" contenteditable="true"></div></div>
-            </div>
-
-            <div class="doc-section">
-                <p><strong> – CONDITIONS FINANCIÈRES</strong></p>
-                <div class="doc-ligne"><span class="doc-label"> HT :</span> <div class="doc-champ" contenteditable="true"></div> €</div>
-                <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true"></div> €</div>
-                <div class="doc-ligne"><span class="doc-label"> TTC :</span> <div class="doc-champ" contenteditable="true"></div> €</div>
-                <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true"></div></div>
-            </div>
-
-            <div class="doc-section">
-                <p><strong>  – CONDITIONS TECHNIQUES</strong></p>
-                <div class="texte-fixe">Sur votre scène ou podium de 6 mètres de façade sur 5 mètres de profondeur minimum. Une prise de 16 A.</div>
-            </div>
-
-           
-
-            <div class="doc-section">
-                <p><strong>  – OBLIGATIONS DE L'ARTISTE</strong></p>
-                <div class="texte-fixe">Assurer la représentation dans les conditions prévues. Être présent à la régie technique au moins 1 heure avant le spectacle. Respecter le lieu, le public et les horaires définis. Fournir une fiche technique détaillée à l'organisateur au moins 15 jours avant la date.</div>
-            </div>
-
-            
-
-            <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true"></div></div>
-
-            <div class="signature-container">
-                <div class="signature-box">
-                    <h4>Signature de l'Organisateur</h4>
-                    <canvas id="signatureOrganisateur" width="400" height="150" style="width:100%; height:auto; max-width:400px; aspect-ratio:400/150"></canvas>
-                    <div class="sign-actions">
-                        <button class="sign-btn" onclick="clearSignature('organisateur')">Effacer</button>
-                    </div>
-                </div>
-                <div class="signature-box">
-                    <h4>Signature pour Récré Magic</h4>
-                    <canvas id="signatureArtiste" width="400" height="150" style="width:100%; height:auto; max-width:400px; aspect-ratio:400/150"></canvas>
-                    <div class="sign-actions">
-                        <button class="sign-btn" onclick="clearSignature('artiste')">Effacer</button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="validation-block">
-                <div class="checkbox-line" onclick="toggleCheckbox()">
-                    <input type="checkbox" id="approvalCheckbox">
-                    <label for="approvalCheckbox">LU ET APPROUVÉ – Je reconnais avoir pris connaissance de l'intégralité du contrat et j'accepte les conditions ci-dessus.</label>
-                </div>
-                <div class="legal-mention">
-                    La signature manuscrite dessinée dans ce document, associée à la case "Lu et approuvé" cochée, vaut acceptation électronique du contrat au sens de l'article 1366 du Code civil. Un exemplaire signé doit être conservé par chaque partie. L'envoi par email fait foi de la date de conclusion.
-                </div>
-                <div class="timestamp" id="timestampDisplay">
-                    Horodatage automatique : --/--/---- --:--
-                </div>
-            </div>
-
-            <hr>
-            <div style="font-size:0.65rem; text-align:center;">Récré Magic – Association CAPIS – Licence D-20-000955 – Siret 382 713 766 00014</div>
-        </div>
-        <button class="btn-save" onclick="saveContract()">Valider et sauvegarder le contrat</button>
+    <div id="zoneContrat" class="carte-contrat" style="border-left-color: var(--couleur-contrat1);">
+        <div style="text-align:center; padding:2rem;">Choisissez un contrat dans le menu ci-dessus.</div>
     </div>
-    <div class="pied-page">Remplissez les zones roses, signez, cochez la case, puis validez.</div>
+    <div class="pied-page">Choisissez un contrat, remplissez les champs gris, signez, cochez la case, validez.</div>
 </div>
 
 <script>
-    let drawing = false;
-    let currentCanvas = null;
-    let currentCtx = null;
+    let currentContrat = 0;
+    let signatureCanvas = {};
+    let currentTitre = "DU COUP on vient chez vous";
 
-    function initSignature(canvasId) {
+    const titresPossibles = [
+        "DU COUP on vient chez vous",
+        "DU COUP on revient chez vous",
+        "COMME SUR DES ROULETTES",
+        "DÉLICIEUSEMENT MABOUL"
+    ];
+
+    function toggleDropdown() {
+        document.getElementById("contratDropdown").classList.toggle("show");
+    }
+    window.onclick = function(e) {
+        if (!e.target.matches('.btn-contrat')) {
+            let drop = document.getElementById("contratDropdown");
+            if (drop.classList.contains('show')) drop.classList.remove('show');
+        }
+    }
+
+    function initSignatureCanvas(canvasId) {
         const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         const rect = canvas.getBoundingClientRect();
         canvas.width = rect.width;
@@ -407,93 +434,237 @@
         ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         
-        canvas.addEventListener('mousedown', (e) => {
+        let drawing = false;
+        let currentCtx = ctx;
+        let currentCanvas = canvas;
+
+        function startDraw(e) {
             drawing = true;
-            currentCanvas = canvas;
-            currentCtx = ctx;
-            const pos = getMousePos(canvas, e);
+            const pos = getPos(canvas, e);
             ctx.beginPath();
             ctx.moveTo(pos.x, pos.y);
             e.preventDefault();
-        });
-        canvas.addEventListener('mousemove', (e) => {
-            if (!drawing || currentCanvas !== canvas) return;
-            const pos = getMousePos(canvas, e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        });
-        canvas.addEventListener('mouseup', () => { drawing = false; currentCanvas = null; currentCtx = null; });
-        canvas.addEventListener('mouseleave', () => { drawing = false; currentCanvas = null; currentCtx = null; });
-        canvas.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            drawing = true;
-            currentCanvas = canvas;
-            currentCtx = ctx;
-            const pos = getTouchPos(canvas, e);
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        });
-        canvas.addEventListener('touchmove', (e) => {
-            e.preventDefault();
-            if (!drawing || currentCanvas !== canvas) return;
-            const pos = getTouchPos(canvas, e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        });
-        canvas.addEventListener('touchend', (e) => { e.preventDefault(); drawing = false; currentCanvas = null; currentCtx = null; });
-    }
-    
-    function getMousePos(canvas, evt) {
-        const rect = canvas.getBoundingClientRect();
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        return { x: (evt.clientX - rect.left) * scaleX, y: (evt.clientY - rect.top) * scaleY };
-    }
-    function getTouchPos(canvas, evt) {
-        const rect = canvas.getBoundingClientRect();
-        const touch = evt.touches[0];
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
-        return { x: (touch.clientX - rect.left) * scaleX, y: (touch.clientY - rect.top) * scaleY };
-    }
-    window.clearSignature = function(party) {
-        const canvasId = party === 'organisateur' ? 'signatureOrganisateur' : 'signatureArtiste';
-        const canvas = document.getElementById(canvasId);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.beginPath();
-    };
-    
-    function updateTimestamp() {
-        const now = new Date();
-        const formatted = now.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('timestampDisplay').innerHTML = `Horodatage automatique : ${formatted}`;
-    }
-    window.toggleCheckbox = function() {
-        const cb = document.getElementById('approvalCheckbox');
-        cb.checked = !cb.checked;
-        if(cb.checked) updateTimestamp();
-    };
-    setInterval(() => { if(document.getElementById('approvalCheckbox').checked) updateTimestamp(); }, 1000);
-    
-    window.saveContract = function() {
-        if(!document.getElementById('approvalCheckbox').checked) {
-            alert("Veuillez cocher la case « LU ET APPROUVÉ » avant de valider le contrat.");
-            return;
         }
-        alert("Contrat validé !\n\n✔ Case « Lu et approuvé » cochée\n✔ Signatures enregistrées\n✔ Horodatage : " + document.getElementById('timestampDisplay').innerText.replace('Horodatage automatique : ', '') + "\n\nVous pouvez maintenant imprimer ou envoyer ce contrat par email.");
+        function draw(e) {
+            if (!drawing) return;
+            const pos = getPos(canvas, e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pos.x, pos.y);
+        }
+        function stopDraw() { drawing = false; }
+        function getPos(canvas, evt) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            let clientX, clientY;
+            if (evt.touches) {
+                clientX = evt.touches[0].clientX;
+                clientY = evt.touches[0].clientY;
+            } else {
+                clientX = evt.clientX;
+                clientY = evt.clientY;
+            }
+            return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+        }
+        
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseleave', stopDraw);
+        canvas.addEventListener('touchstart', startDraw);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDraw);
+        
+        signatureCanvas[canvasId] = { canvas, ctx, clear: function() {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+        }};
+    }
+
+    window.clearSignature = function(canvasId) {
+        if (signatureCanvas[canvasId]) signatureCanvas[canvasId].clear();
+    };
+
+    function updateTimestamp(contratNum) {
+        const now = new Date();
+        const formatted = now.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        const tsElem = document.getElementById(`ts${contratNum}`);
+        if (tsElem) tsElem.innerHTML = `Horodatage : ${formatted}`;
+    }
+    window.toggleCheckbox = function(contratNum) {
+        const cb = document.getElementById(`check${contratNum}`);
+        if (cb) {
+            cb.checked = !cb.checked;
+            if (cb.checked) updateTimestamp(contratNum);
+        }
     };
     
-    window.addEventListener('load', () => {
-        initSignature('signatureOrganisateur');
-        initSignature('signatureArtiste');
-        updateTimestamp();
-    });
+    setInterval(() => {
+        if (document.getElementById('check1')?.checked) updateTimestamp(1);
+        if (document.getElementById('check2')?.checked) updateTimestamp(2);
+    }, 1000);
+
+    function changerTitre(nouveauTitre, contratNum) {
+        currentTitre = nouveauTitre;
+        const titreSpan = document.getElementById(`titreSpectacle${contratNum}`);
+        if (titreSpan) titreSpan.innerText = nouveauTitre;
+        const dropTitre = document.getElementById(`dropdownTitre${contratNum}`);
+        if (dropTitre) dropTitre.style.display = 'none';
+    }
+
+    function toggleTitreDropdown(contratNum) {
+        const drop = document.getElementById(`dropdownTitre${contratNum}`);
+        if (drop.style.display === 'block') drop.style.display = 'none';
+        else drop.style.display = 'block';
+    }
+
+    function chargerContrat(num) {
+        currentContrat = num;
+        const zone = document.getElementById('zoneContrat');
+        const card = document.getElementById('zoneContrat');
+        
+        if (num === 1) {
+            card.style.borderLeftColor = 'var(--couleur-contrat1)';
+            zone.innerHTML = `<!-- CONTRAT 1 -->
+            <div class="document-reel">
+                <img src="image/Logo.png" alt="Logo association" class="logo-coin">
+                <div class="contenu-avec-logo">
+                    <div style="text-align:center;">
+                        <div class="contrat-certifie">✦ CONTRAT CERTIFIÉ ✦</div>
+                        <span id="titreSpectacle1" class="titre-spectacle relative" onclick="toggleTitreDropdown(1)">${currentTitre}</span>
+                        <div id="dropdownTitre1" class="dropdown-titre" style="display:none;">
+                            ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 1)">${t}</a>`).join('')}
+                        </div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Organisateur :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom, prénom"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Adresse :</span> <div class="doc-champ" contenteditable="true" placeholder="Numéro, rue, code postal"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Téléphone :</span> <div class="doc-champ" contenteditable="true" placeholder="06 XX XX XX XX"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Email :</span> <div class="doc-champ" contenteditable="true" placeholder="exemple@email.com"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Qualité :</span> <div class="doc-champ" contenteditable="true" placeholder="Président, trésorier..."></div></div>
+                        <p><strong>Ci-après "l'Organisateur"</strong> <span style="margin-left: 50px;"><strong>06 71 52 50 89</strong></span></p>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>ET :</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Compagnie / Artiste :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom de la compagnie"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Représentée par :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom du responsable"></div></div>
+                        <p><strong>Ci-après "l'Artiste"</strong></p>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>ARTICLE 1 – DATE ET LIEU</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Date :</span> <div class="doc-champ" contenteditable="true" placeholder="JJ/MM/AAAA"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Lieu :</span> <div class="doc-champ" contenteditable="true" placeholder="Salle, adresse"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Heure arrivée :</span> <div class="doc-champ" contenteditable="true" placeholder="HH:MM"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Heure début :</span> <div class="doc-champ" contenteditable="true" placeholder="HH:MM"></div></div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>ARTICLE 2 – CONDITIONS FINANCIÈRES</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true" placeholder="Chèque, virement"></div></div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>CONDITIONS TECHNIQUES</strong></p>
+                        <div class="texte-fixe">Sur votre scène ou podium de 6 mètres de façade sur 5 mètres de profondeur minimum. Une prise de 16 A.</div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
+                        <p><strong>CONDITIONS PARTICULIERES</strong></p>
+                        <div class="texte-fixe">Mis à part les cas de force majeur reconnus par la législation, en cas de dédit, la partie défaillante sera redevable du montant du contrat ou celui-ci sera reporté d’un commun accord à une date ultérieure.<br>Dans le cas de contestation, les tribunaux du Tarn seront seuls compétents.<br>Pas de Droits d'Auteurs sur ce spectacle (oeuvre collective RECRE MAGIC non déposée).</div>
+                    </div>
+                    <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Ville"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="Date"></div></div>
+                    <div class="signature-container">
+                        <div class="signature-box"><h4>Signature Organisateur</h4><canvas id="sig1_org" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig1_org')">Effacer</button></div></div>
+                        <div class="signature-box"><h4>Signature Récré Magic</h4><canvas id="sig1_rec" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig1_rec')">Effacer</button></div></div>
+                    </div>
+                    <div class="validation-block">
+                        <div class="checkbox-line" onclick="toggleCheckbox(1)"><input type="checkbox" id="check1"><label>LU ET APPROUVÉ – J'accepte les conditions.</label></div>
+                        <div class="legal-mention" style="border-left-color: var(--couleur-contrat1);">Signature + case cochée valent acceptation électronique (art. 1366 Code civil).</div>
+                        <div class="timestamp" id="ts1">Horodatage : --/--/---- --:--</div>
+                    </div>
+                    <hr>
+                    <div style="font-size:0.65rem; text-align:center;">Récré Magic – Licence D-20-000955 – Siret 382 713 766 00014</div>
+                </div>
+            </div>
+            <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
+        } else {
+            card.style.borderLeftColor = 'var(--couleur-contrat2)';
+            zone.innerHTML = `<!-- CONTRAT 2 -->
+            <div class="document-reel">
+                <img src="image/Logo.png" alt="Logo association" class="logo-coin">
+                <div class="contenu-avec-logo">
+                    <div style="text-align:center;">
+                        <div class="contrat-certifie">✦ CONTRAT CERTIFIÉ ✦</div>
+                        <span id="titreSpectacle2" class="titre-spectacle relative" onclick="toggleTitreDropdown(2)">DU COUP on revient chez vous</span>
+                        <div id="dropdownTitre2" class="dropdown-titre" style="display:none;">
+                            ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 2)">${t}</a>`).join('')}
+                        </div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
+                        <p><strong>ENTRE :</strong></p>
+                        <div class="texte-fixe">Messieurs FOULON Yves (Maire) et LUMMEAUX Bernard (Maire adjoint) – Mairie d'Arcachon<br>Contact urgence : Fabienne FABRER – 06 16 49 86 64</div>
+                        <p><strong>ET :</strong></p>
+                        <div class="texte-fixe">Thomas FABRE – Association CAPIS – 05 63 76 64 09</div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
+                        <p><strong>SPECTACLE :</strong> 3 artistes</p>
+                        <div class="doc-ligne"><span class="doc-label">Lieu :</span> <div class="doc-champ" contenteditable="true" placeholder="Parc Mauresque"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Date :</span> <div class="doc-champ" contenteditable="true" placeholder="Mercredi 22 juillet 2026"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Horaire :</span> <div class="doc-champ" contenteditable="true" placeholder="20h30"></div></div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
+                        <p><strong>FINANCES</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="1500.00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">Défraiements :</span> <div class="doc-champ" contenteditable="true" placeholder="3 plateaux soir"></div></div>
+                    </div>
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
+                        <p><strong>CONDITIONS PARTICULIERES</strong></p>
+                        <div class="texte-fixe">Annulation : météo défavorable → contrat dû. Report possible le lendemain. Tribunaux du Tarn compétents.</div>
+                    </div>
+                    <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Labastide Gabausse"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="29 avril 2026"></div></div>
+                    <div class="signature-container">
+                        <div class="signature-box"><h4>LE DIFFUSEUR</h4><canvas id="sig2_diff" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig2_diff')">Effacer</button></div></div>
+                        <div class="signature-box"><h4>RECRE MAGIC</h4><canvas id="sig2_rec" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig2_rec')">Effacer</button></div></div>
+                    </div>
+                    <div class="validation-block">
+                        <div class="checkbox-line" onclick="toggleCheckbox(2)"><input type="checkbox" id="check2"><label>LU ET APPROUVÉ</label></div>
+                        <div class="legal-mention" style="border-left-color: var(--couleur-contrat2);">Signature électronique.</div>
+                        <div class="timestamp" id="ts2">Horodatage : --/--/---- --:--</div>
+                    </div>
+                    <hr>
+                    <div style="font-size:0.65rem; text-align:center;">Licence L-R-25-1318 – Siret 382 713 766 00014</div>
+                </div>
+            </div>
+            <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
+        }
+        
+        setTimeout(() => {
+            if (num === 1) {
+                initSignatureCanvas('sig1_org');
+                initSignatureCanvas('sig1_rec');
+            } else {
+                initSignatureCanvas('sig2_diff');
+                initSignatureCanvas('sig2_rec');
+            }
+        }, 100);
+        
+        setTimeout(() => {
+            const saveBtn = document.getElementById('saveBtn');
+            if (saveBtn) {
+                saveBtn.onclick = () => {
+                    if (num === 1 && !document.getElementById('check1')?.checked) { alert("Cochez LU ET APPROUVÉ pour le contrat 1."); return; }
+                    if (num === 2 && !document.getElementById('check2')?.checked) { alert("Cochez LU ET APPROUVÉ pour le contrat 2."); return; }
+                    alert(`Contrat ${num} validé !\nVous pouvez l'imprimer ou l'envoyer par email.`);
+                };
+            }
+        }, 150);
+        
+        document.getElementById("contratDropdown").classList.remove('show');
+    }
 </script>
 </body>
 </html>
