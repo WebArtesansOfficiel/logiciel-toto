@@ -153,34 +153,43 @@
             z-index: 5;
         }
         .contenu-avec-logo {
-            padding-top: 160px;
+            padding-top: 100px;
+        }
+        .header-contrat {
+            text-align: center;
+            margin-top: -30px;
+            margin-bottom: 25px;
+        }
+        .contrat-badge {
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            background: #1e0e49;
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 40px;
+            color: white;
+            margin-bottom: 15px;
         }
         .titre-spectacle {
             cursor: pointer;
             background: #fff9ef;
             display: inline-block;
-            padding: 0.3rem 1rem;
-            border-radius: 50px;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
             transition: 0.2s;
-            border: 1px solid #c0a080;
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-top: 0.5rem;
+            border: 2px solid #c0a080;
+            font-size: 1.9rem;
+            font-weight: 800;
+            margin: 0;
+            text-align: center;
+            letter-spacing: 2px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
         .titre-spectacle:hover {
             background: #f5e6cc;
             border-color: #1e0e49;
-        }
-        .contrat-certifie {
-            font-size: 0.9rem;
-            font-weight: bold;
-            letter-spacing: 2px;
-            background: #1e0e49;
-            display: inline-block;
-            padding: 0.2rem 1rem;
-            border-radius: 30px;
-            color: white;
-            margin-bottom: 0.8rem;
+            transform: scale(1.02);
         }
         .doc-section {
             margin-bottom: 1.2rem;
@@ -366,14 +375,43 @@
             position: relative;
             display: inline-block;
         }
+        .message-succes {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c6e2c;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: bold;
+            z-index: 100;
+            animation: fadeOut 3s ease forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translateY(0); }
+            70% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(20px); visibility: hidden; }
+        }
+        .infos-legales {
+            font-size: 0.65rem;
+            text-align: center;
+            line-height: 1.4;
+            margin-top: 1rem;
+            color: #4a3520;
+            border-top: 1px solid #d4b48c;
+            padding-top: 0.8rem;
+        }
         @media (max-width: 800px) {
             body { padding: 1rem; }
             .titre-principal { font-size: 1.5rem; }
             .doc-label { min-width: 130px; }
             .signature-container { flex-direction: column; }
-            .logo-coin { height: 120px; top: 10px; left: 10px; }
-            .contenu-avec-logo { padding-top: 110px; }
-            .titre-spectacle { font-size: 1.1rem; }
+            .logo-coin { height: 100px; top: 10px; left: 10px; }
+            .contenu-avec-logo { padding-top: 70px; }
+            .titre-spectacle { font-size: 1.3rem; padding: 0.5rem 1rem; }
+            .contrat-badge { font-size: 0.75rem; padding: 0.2rem 1rem; }
+            .header-contrat { margin-top: -15px; margin-bottom: 15px; }
+            .infos-legales { font-size: 0.55rem; }
         }
     </style>
 </head>
@@ -387,8 +425,8 @@
         <div class="dropdown">
             <button class="btn-contrat" onclick="toggleDropdown()">📑 CHOISIR UN CONTRAT ▼</button>
             <div id="contratDropdown" class="dropdown-content">
-                <a onclick="chargerContrat(1)">Contrat 1 - « DU COUP on vient chez vous »</a>
-                <a onclick="chargerContrat(2)">Contrat 2 - « Du coup, On revient chez vous »</a>
+                <a onclick="chargerContrat(1)">CONTRAT SANS ROULOTTE</a>
+                <a onclick="chargerContrat(2)">CONTRAT ROULOTTE</a>
             </div>
         </div>
     </div>
@@ -396,13 +434,16 @@
     <div id="zoneContrat" class="carte-contrat" style="border-left-color: var(--couleur-contrat1);">
         <div style="text-align:center; padding:2rem;">Choisissez un contrat dans le menu ci-dessus.</div>
     </div>
-    <div class="pied-page">Choisissez un contrat, remplissez les champs gris, signez, cochez la case, validez.</div>
+    <div class="pied-page">Choisissez un contrat, remplissez les champs, signez, cochez la case, validez.</div>
 </div>
 
 <script>
     let currentContrat = 0;
     let signatureCanvas = {};
     let currentTitre = "DU COUP on vient chez vous";
+
+    // Stockage temporaire des signatures sauvegardées
+    let signaturesSauvegardees = {};
 
     const titresPossibles = [
         "DU COUP on vient chez vous",
@@ -424,19 +465,34 @@
     function initSignatureCanvas(canvasId) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
+        
+        // Vérifier si une signature a déjà été sauvegardée pour ce canvas
+        if (signaturesSauvegardees[canvasId]) {
+            // Restaurer la signature depuis l'image sauvegardée
+            const img = new Image();
+            img.onload = function() {
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            };
+            img.src = signaturesSauvegardees[canvasId];
+        }
+        
         const ctx = canvas.getContext('2d');
         const rect = canvas.getBoundingClientRect();
         canvas.width = rect.width;
         canvas.height = rect.height;
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Si pas de signature sauvegardée, on remet à blanc
+        if (!signaturesSauvegardees[canvasId]) {
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        
         ctx.strokeStyle = '#2C1810';
         ctx.lineWidth = 2;
         ctx.lineCap = 'round';
         
         let drawing = false;
-        let currentCtx = ctx;
-        let currentCanvas = canvas;
 
         function startDraw(e) {
             drawing = true;
@@ -469,6 +525,14 @@
             return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
         }
         
+        canvas.removeEventListener('mousedown', startDraw);
+        canvas.removeEventListener('mousemove', draw);
+        canvas.removeEventListener('mouseup', stopDraw);
+        canvas.removeEventListener('mouseleave', stopDraw);
+        canvas.removeEventListener('touchstart', startDraw);
+        canvas.removeEventListener('touchmove', draw);
+        canvas.removeEventListener('touchend', stopDraw);
+        
         canvas.addEventListener('mousedown', startDraw);
         canvas.addEventListener('mousemove', draw);
         canvas.addEventListener('mouseup', stopDraw);
@@ -481,12 +545,67 @@
             ctx.fillStyle = 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.beginPath();
+            // Supprimer la signature sauvegardée
+            delete signaturesSauvegardees[canvasId];
         }};
     }
 
     window.clearSignature = function(canvasId) {
-        if (signatureCanvas[canvasId]) signatureCanvas[canvasId].clear();
+        if (signatureCanvas[canvasId]) {
+            signatureCanvas[canvasId].clear();
+            delete signaturesSauvegardees[canvasId];
+        }
     };
+    
+    // Fonction pour sauvegarder une signature
+    function sauvegarderSignature(canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if (canvas) {
+            // Convertir le canvas en image base64
+            signaturesSauvegardees[canvasId] = canvas.toDataURL('image/png');
+        }
+    }
+    
+    // Fonction pour sauvegarder TOUTES les signatures du contrat
+    function sauvegarderToutesSignatures(contratNum) {
+        if (contratNum === 1) {
+            sauvegarderSignature('sig1_org');
+            sauvegarderSignature('sig1_rec');
+        } else {
+            sauvegarderSignature('sig2_diff');
+            sauvegarderSignature('sig2_rec');
+        }
+    }
+    
+    // Fonction pour récupérer tous les champs du contrat
+    function recupererDonneesContrat(contratNum) {
+        const donnees = {
+            contrat: contratNum,
+            titre: document.getElementById(`titreSpectacle${contratNum}`)?.innerText || '',
+            horodatage: document.getElementById(`ts${contratNum}`)?.innerHTML || '',
+            champs: {}
+        };
+        
+        // Récupérer tous les champs contenteditable
+        const champs = document.querySelectorAll('.doc-champ');
+        champs.forEach((champ, index) => {
+            const label = champ.parentElement?.querySelector('.doc-label')?.innerText || `champ_${index}`;
+            donnees.champs[label] = champ.innerText;
+        });
+        
+        return donnees;
+    }
+    
+    function afficherMessage(message, type = 'succes') {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'message-succes';
+        msgDiv.style.backgroundColor = type === 'succes' ? '#2c6e2c' : '#8b0000';
+        msgDiv.innerText = message;
+        document.body.appendChild(msgDiv);
+        setTimeout(() => {
+            msgDiv.remove();
+        }, 3000);
+    }
 
     function updateTimestamp(contratNum) {
         const now = new Date();
@@ -494,11 +613,17 @@
         const tsElem = document.getElementById(`ts${contratNum}`);
         if (tsElem) tsElem.innerHTML = `Horodatage : ${formatted}`;
     }
+    
     window.toggleCheckbox = function(contratNum) {
         const cb = document.getElementById(`check${contratNum}`);
         if (cb) {
             cb.checked = !cb.checked;
-            if (cb.checked) updateTimestamp(contratNum);
+            if (cb.checked) {
+                updateTimestamp(contratNum);
+                // Quand on coche la case, on sauvegarde automatiquement les signatures
+                sauvegarderToutesSignatures(contratNum);
+                afficherMessage('✍️ Signatures sauvegardées !');
+            }
         }
     };
     
@@ -528,15 +653,17 @@
         
         if (num === 1) {
             card.style.borderLeftColor = 'var(--couleur-contrat1)';
-            zone.innerHTML = `<!-- CONTRAT 1 -->
+            zone.innerHTML = `<!-- CONTRAT 1 - SANS ROULOTTE -->
             <div class="document-reel">
                 <img src="image/Logo.png" alt="Logo association" class="logo-coin">
                 <div class="contenu-avec-logo">
-                    <div style="text-align:center;">
-                        <div class="contrat-certifie">✦ CONTRAT CERTIFIÉ ✦</div>
-                        <span id="titreSpectacle1" class="titre-spectacle relative" onclick="toggleTitreDropdown(1)">${currentTitre}</span>
-                        <div id="dropdownTitre1" class="dropdown-titre" style="display:none;">
-                            ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 1)">${t}</a>`).join('')}
+                    <div class="header-contrat">
+                        <div class="contrat-badge">✦ CONTRAT ✦</div>
+                        <div>
+                            <span id="titreSpectacle1" class="titre-spectacle relative" onclick="toggleTitreDropdown(1)">${currentTitre}</span>
+                            <div id="dropdownTitre1" class="dropdown-titre" style="display:none;">
+                                ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 1)">${t}</a>`).join('')}
+                            </div>
                         </div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
@@ -587,28 +714,33 @@
                         <div class="timestamp" id="ts1">Horodatage : --/--/---- --:--</div>
                     </div>
                     <hr>
-                    <div style="font-size:0.65rem; text-align:center;">Récré Magic – Licence D-20-000955 – Siret 382 713 766 00014</div>
+                    <div class="infos-legales">
+                        Productions Récré Magic de l'Association CAPIS enregistré sous le n° 4464 le 27/05/1987 Préfecture d'Albi<br>
+                        140, chemin du Dévez - 81400 - LABASTIDE GABAUSSE - Licence de spectacle - L-R-25-1318<br>
+                        Siret 382 713 766 00014 - APE 9001 Z - N° URSSAF 810 12457 1 - Centre de Recouvrement 80000 10855 TP 02<br>
+                        AUDIENS 355 320 0200 - Congés Spectacle 674 94 001 U - TVA intracommunautaire FR 34 713 766 – www.recremagic.com
+                    </div>
                 </div>
             </div>
             <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
         } else {
             card.style.borderLeftColor = 'var(--couleur-contrat2)';
-            zone.innerHTML = `<!-- CONTRAT 2 -->
+            zone.innerHTML = `<!-- CONTRAT 2 - ROULOTTE -->
             <div class="document-reel">
                 <img src="image/Logo.png" alt="Logo association" class="logo-coin">
                 <div class="contenu-avec-logo">
-                    <div style="text-align:center;">
-                        <div class="contrat-certifie">✦ CONTRAT CERTIFIÉ ✦</div>
-                        <span id="titreSpectacle2" class="titre-spectacle relative" onclick="toggleTitreDropdown(2)">DU COUP on revient chez vous</span>
-                        <div id="dropdownTitre2" class="dropdown-titre" style="display:none;">
-                            ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 2)">${t}</a>`).join('')}
+                    <div class="header-contrat">
+                        <div class="contrat-badge">✦ CONTRAT ✦</div>
+                        <div>
+                            <span id="titreSpectacle2" class="titre-spectacle relative" onclick="toggleTitreDropdown(2)">DU COUP on revient chez vous</span>
+                            <div id="dropdownTitre2" class="dropdown-titre" style="display:none;">
+                                ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 2)">${t}</a>`).join('')}
+                            </div>
                         </div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
                         <p><strong>ENTRE :</strong></p>
-                        <div class="texte-fixe">Messieurs FOULON Yves (Maire) et LUMMEAUX Bernard (Maire adjoint) – Mairie d'Arcachon<br>Contact urgence : Fabienne FABRER – 06 16 49 86 64</div>
-                        <p><strong>ET :</strong></p>
-                        <div class="texte-fixe">Thomas FABRE – Association CAPIS – 05 63 76 64 09</div>
+                        <div class="texte-fixe">Ci-dessus dénommé le Diffuseur d'une part, et :<br>Thomas FABRE, responsable du spectacle "Du coup, on revient chez vous" produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes<br><strong>Port. 06 37 35 85 62</strong></div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
                         <p><strong>SPECTACLE :</strong> 3 artistes</p>
@@ -636,7 +768,12 @@
                         <div class="timestamp" id="ts2">Horodatage : --/--/---- --:--</div>
                     </div>
                     <hr>
-                    <div style="font-size:0.65rem; text-align:center;">Licence L-R-25-1318 – Siret 382 713 766 00014</div>
+                    <div class="infos-legales">
+                        Productions Récré Magic de l'Association CAPIS enregistré sous le n° 4464 le 27/05/1987 Préfecture d'Albi<br>
+                        140, chemin du Dévez - 81400 - LABASTIDE GABAUSSE - Licence de spectacle - L-R-25-1318<br>
+                        Siret 382 713 766 00014 - APE 9001 Z - N° URSSAF 810 12457 1 - Centre de Recouvrement 80000 10855 TP 02<br>
+                        AUDIENS 355 320 0200 - Congés Spectacle 674 94 001 U - TVA intracommunautaire FR 34 713 766 – www.recremagic.com
+                    </div>
                 </div>
             </div>
             <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
@@ -656,9 +793,30 @@
             const saveBtn = document.getElementById('saveBtn');
             if (saveBtn) {
                 saveBtn.onclick = () => {
-                    if (num === 1 && !document.getElementById('check1')?.checked) { alert("Cochez LU ET APPROUVÉ pour le contrat 1."); return; }
-                    if (num === 2 && !document.getElementById('check2')?.checked) { alert("Cochez LU ET APPROUVÉ pour le contrat 2."); return; }
-                    alert(`Contrat ${num} validé !\nVous pouvez l'imprimer ou l'envoyer par email.`);
+                    if (num === 1 && !document.getElementById('check1')?.checked) { 
+                        afficherMessage('❌ Vous devez cocher "LU ET APPROUVÉ" avant de valider', 'erreur');
+                        return; 
+                    }
+                    if (num === 2 && !document.getElementById('check2')?.checked) { 
+                        afficherMessage('❌ Vous devez cocher "LU ET APPROUVÉ" avant de valider', 'erreur');
+                        return; 
+                    }
+                    
+                    // Sauvegarder les signatures une dernière fois
+                    sauvegarderToutesSignatures(num);
+                    
+                    // Récupérer toutes les données du contrat
+                    const donnees = recupererDonneesContrat(num);
+                    
+                    // Afficher un résumé dans la console (pour le débogage)
+                    console.log('📄 CONTRAT VALIDÉ :', donnees);
+                    console.log('🖼️ SIGNATURES :', signaturesSauvegardees);
+                    
+                    // Afficher un message de succès avec les infos
+                    afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé et sauvegardé ! ${Object.keys(signaturesSauvegardees).length} signature(s) enregistrée(s).`);
+                    
+                    // Ici, plus tard, tu pourras ajouter l'envoi par email
+                    // en utilisant les données de 'donnees' et 'signaturesSauvegardees'
                 };
             }
         }, 150);
