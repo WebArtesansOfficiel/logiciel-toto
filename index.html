@@ -68,6 +68,10 @@
         .contrat-selector {
             text-align: center;
             margin: 0 auto;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
         }
         .dropdown {
             position: relative;
@@ -88,6 +92,25 @@
         }
         .btn-contrat:hover {
             background: #5a3e2a;
+            transform: scale(1.02);
+        }
+        .btn-facture {
+            background: #1e0e49;
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-facture:hover {
+            background: #2d1a66;
             transform: scale(1.02);
         }
         .dropdown-content {
@@ -196,6 +219,12 @@
             border-left: 3px solid;
             padding-left: 0.8rem;
             text-align: justify;
+        }
+        .doc-section p strong {
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-color: #b22222;
+            text-underline-offset: 4px;
         }
         .doc-ligne {
             margin-bottom: 0.8rem;
@@ -478,6 +507,24 @@
             outline: none;
             border-bottom-width: 2px;
         }
+        .titre-achat {
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-color: #b22222;
+            text-underline-offset: 4px;
+        }
+        .conditions-titre {
+            font-weight: 700;
+            text-decoration: underline;
+            text-decoration-color: #b22222;
+            text-underline-offset: 4px;
+            margin: 0.5rem 0;
+            display: inline-block;
+        }
+        .conditions-techniques {
+            font-weight: bold;
+            color: #b22222;
+        }
         @media (max-width: 800px) {
             body { padding: 1rem; }
             .titre-principal { font-size: 1.5rem; }
@@ -494,6 +541,7 @@
             .date-ligne .droite { text-align: left; }
             .heure-ligne { flex-direction: column; gap: 8px; }
             .heure-ligne .droite { text-align: left; }
+            .contrat-selector { flex-direction: column; align-items: center; }
         }
     </style>
 </head>
@@ -511,6 +559,7 @@
                 <a onclick="chargerContrat(2)">CONTRAT ROULOTTE</a>
             </div>
         </div>
+        <a href="facture.html" class="btn-facture">📄 FACTURE</a>
     </div>
 
     <div id="zoneContrat" class="carte-contrat" style="border-left-color: var(--couleur-contrat1);">
@@ -656,20 +705,35 @@
             contrat: contratNum,
             titre: document.getElementById(`titreSpectacle${contratNum}`)?.innerText || '',
             horodatage: document.getElementById(`ts${contratNum}`)?.innerHTML || '',
-            champs: {}
+            organisateur: {
+                nom: document.querySelectorAll('.doc-champ')[0]?.innerText || '',
+                adresse: document.querySelectorAll('.doc-champ')[1]?.innerText || '',
+                telephone: document.querySelectorAll('.doc-champ')[2]?.innerText || '',
+                email: document.querySelectorAll('.doc-champ')[3]?.innerText || '',
+                qualite: document.querySelectorAll('.doc-champ')[4]?.innerText || ''
+            },
+            artiste: document.getElementById(`artisteNom${contratNum}`)?.innerText || '',
+            spectacle: document.getElementById(`selectSpectacle${contratNum}`)?.value || '',
+            lieu: document.querySelector('.doc-champ[placeholder="Salle, adresse"]')?.innerText || '',
+            date: document.querySelector('.doc-champ[placeholder="JJ/MM/AAAA"]')?.innerText || '',
+            heureArrivee: document.querySelector('.doc-champ[placeholder="HH:MM"]')?.innerText || '',
+            heureDebut: document.querySelectorAll('.doc-champ[placeholder="HH:MM"]')[1]?.innerText || '',
+            montantHT: document.querySelector('.doc-champ[placeholder="0,00"]')?.innerText || '0',
+            tva: document.querySelectorAll('.doc-champ[placeholder="0,00"]')[1]?.innerText || '0',
+            totalTTC: document.querySelectorAll('.doc-champ[placeholder="0,00"]')[2]?.innerText || '0',
+            modeReglement: document.querySelector('.doc-champ[placeholder="Chèque, virement"]')?.innerText || '',
+            lieuFait: document.querySelectorAll('.doc-champ')[5]?.innerText || '',
+            dateFait: document.querySelectorAll('.doc-champ')[6]?.innerText || '',
+            signatures: signaturesSauvegardees
         };
         
-        const champs = document.querySelectorAll('.doc-champ, .inline-champ-simple');
-        champs.forEach((champ, index) => {
-            const label = champ.getAttribute('data-label') || `champ_${index}`;
-            donnees.champs[label] = champ.innerText;
-        });
-        
-        const selectSpectacle = document.getElementById(`selectSpectacle${contratNum}`);
-        const selectArtistes = document.getElementById(`selectArtistes${contratNum}`);
-        if (selectSpectacle && selectSpectacle.value) donnees.spectacleChoisi = selectSpectacle.value;
-        if (selectArtistes && selectArtistes.value) donnees.nbArtistes = selectArtistes.value;
-        
+        return donnees;
+    }
+    
+    function sauvegarderDonneesPourFacture(contratNum) {
+        const donnees = recupererDonneesContrat(contratNum);
+        localStorage.setItem('factureData', JSON.stringify(donnees));
+        console.log('📄 Données sauvegardées pour la facture :', donnees);
         return donnees;
     }
     
@@ -740,7 +804,7 @@
         
         const article1HTML = `
             <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
-                <p><strong>ARTICLE 1 – DATE ET LIEU</strong></p>
+                <p><strong>DATE ET LIEU</strong></p>
                 <div class="date-ligne">
                     <span class="gauche"><strong>Date :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Date" placeholder="JJ/MM/AAAA"></span></span>
                     <span class="droite"><strong>Nombre de représentations :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Nombre représentations" placeholder="1"></span></span>
@@ -755,15 +819,23 @@
             </div>
         `;
 
+        const conditionsFinancieresHTML = `
+            <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
+                <p><strong>CONDITIONS FINANCIÈRES</strong></p>
+                <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true" placeholder="Chèque, virement"></div></div>
+            </div>
+        `;
+
         const conditionsParticulieresStandard = `
             <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
                 <p><strong>CONDITIONS PARTICULIERES</strong></p>
                 <div class="texte-fixe">
-                    Le présent contrat est conclu pour une durée déterminée correspondant à la ou les représentations prévues à l’article 1.<br>
-                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu à l’article 2, sauf cas de force majeure dûment reconnu par la législation française.<br>
+                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu aux <strong class="conditions-titre">conditions financières</strong>, sauf cas de force majeure dûment reconnu par la législation française.<br>
                     En cas d’annulation par l’Artiste (ou la compagnie), celui-ci s’engage à proposer une date de report dans un délai raisonnable. À défaut d’accord, le contrat sera résilié sans indemnité.<br>
-                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.<br>
-                    Le présent contrat constitue l’intégralité de l’accord entre les parties et prévaut sur tout document antérieur. Aucune modification ne sera valable sans avenant signé par les deux parties.
+                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.
                 </div>
             </div>
         `;
@@ -772,12 +844,10 @@
             <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
                 <p><strong>CONDITIONS PARTICULIERES</strong></p>
                 <div class="texte-fixe">
-                    Le présent contrat est conclu pour une durée déterminée correspondant à la ou les représentations prévues à l’article 1.<br>
                     Une attention particulière sera portée à la stabilité et à l’accessibilité de l’emplacement prévu pour accueillir la roulotte et son espace scénique.<br>
-                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu à l’article 2, sauf cas de force majeure dûment reconnu par la législation française.<br>
+                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu aux <strong class="conditions-titre">conditions financières</strong>, sauf cas de force majeure dûment reconnu par la législation française.<br>
                     En cas d’annulation par l’Artiste (ou la compagnie), celui-ci s’engage à proposer une date de report dans un délai raisonnable. À défaut d’accord, le contrat sera résilié sans indemnité.<br>
-                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.<br>
-                    Le présent contrat constitue l’intégralité de l’accord entre les parties et prévaut sur tout document antérieur. Aucune modification ne sera valable sans avenant signé par les deux parties.
+                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.
                 </div>
             </div>
         `;
@@ -798,7 +868,7 @@
                         </div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
+                        <p><strong>ENTRE LES SOUSSIGNÉS</strong></p>
                         <div class="doc-ligne"><span class="doc-label">Organisateur :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom, prénom"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Adresse :</span> <div class="doc-champ" contenteditable="true" placeholder="Numéro, rue, code postal"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Téléphone :</span> <div class="doc-champ" contenteditable="true" placeholder="06 XX XX XX XX"></div></div>
@@ -815,22 +885,16 @@
                         <strong>D'autre part.</strong>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle1_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes1" class="select-style">${optionsArtistes}</select> artistes aux conditions suivantes :</strong></p>
+                        <p class="titre-achat"><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle1_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes1" class="select-style">${optionsArtistes}</select> artistes aux conditions suivantes :</strong></p>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
                         <p><strong>Lieu de la représentation :</strong> <span class="doc-champ" contenteditable="true" placeholder="à remplir" style="display: inline-block; min-width: 250px;"></span></p>
                     </div>
                     ${article1HTML}
-                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>ARTICLE 2 – CONDITIONS FINANCIÈRES</strong></p>
-                        <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true" placeholder="Chèque, virement"></div></div>
-                    </div>
+                    ${conditionsFinancieresHTML}
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
                         <p><strong>CONDITIONS TECHNIQUES</strong></p>
-                        <div class="texte-fixe">Sur votre scène ou podium de 6 mètres de façade sur 5 mètres de profondeur minimum. Une prise de 16 A.</div>
+                        <div class="texte-fixe conditions-techniques">Sur votre scène ou podium de 6 mètres de façade sur 5 mètres de profondeur minimum. Une prise de 16 A.</div>
                     </div>
                     ${conditionsParticulieresStandard}
                     <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Ville"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="Date"></div></div>
@@ -879,7 +943,7 @@
                         </div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
+                        <p><strong>ENTRE LES SOUSSIGNÉS</strong></p>
                         <div class="doc-ligne"><span class="doc-label">Organisateur :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom, prénom"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Adresse :</span> <div class="doc-champ" contenteditable="true" placeholder="Numéro, rue, code postal"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Téléphone :</span> <div class="doc-champ" contenteditable="true" placeholder="06 XX XX XX XX"></div></div>
@@ -890,28 +954,22 @@
                         <strong>Artiste :</strong> <span id="artisteNom2" style="font-weight:500;">À définir</span>
                     </div>
                     <div class="texte-fixe">
-                        Thomas FABRE, responsable du spectacle « <select id="selectSpectacle2" class="select-style">${optionsTitres}</select> » produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes <strong>avec nos roulottes et son espace scénique</strong>.
+                        Thomas FABRE, responsable du spectacle « <select id="selectSpectacle2" class="select-style">${optionsTitres}</select> » produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes.
                     </div>
                     <div class="texte-fixe">
                         <strong>D'autre part.</strong>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle2_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes2" class="select-style">${optionsArtistes}</select> artistes aux conditions suivantes :</strong></p>
+                        <p class="titre-achat"><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle2_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes2" class="select-style">${optionsArtistes}</select> artistes avec nos roulottes et son espace scénique :</strong></p>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
                         <p><strong>Lieu de la représentation :</strong> <span class="doc-champ" contenteditable="true" placeholder="à remplir" style="display: inline-block; min-width: 250px;"></span></p>
                     </div>
                     ${article1HTML}
-                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>ARTICLE 2 – CONDITIONS FINANCIÈRES</strong></p>
-                        <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true" placeholder="Chèque, virement"></div></div>
-                    </div>
+                    ${conditionsFinancieresHTML}
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
                         <p><strong>CONDITIONS TECHNIQUES</strong></p>
-                        <div class="texte-fixe">Emplacement plat de 15m par 20m, prise 16A.</div>
+                        <div class="texte-fixe conditions-techniques">Emplacement plat de 15m par 20m, prise 16A.</div>
                     </div>
                     ${conditionsParticulieresRoulotte}
                     <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Ville"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="Date"></div></div>
@@ -960,10 +1018,10 @@
                     }
                     
                     sauvegarderToutesSignatures(num);
-                    const donnees = recupererDonneesContrat(num);
-                    console.log('📄 CONTRAT VALIDÉ :', donnees);
-                    console.log('🖼️ SIGNATURE ORGANISATEUR :', signaturesSauvegardees);
-                    afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé et sauvegardé ! Signature organisateur enregistrée.`);
+                    // SAUVEGARDER LES DONNÉES POUR LA FACTURE
+                    const donneesFacture = sauvegarderDonneesPourFacture(num);
+                    
+                    afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé ! Les données ont été sauvegardées pour la facture.`);
                 };
             }
         }, 150);
