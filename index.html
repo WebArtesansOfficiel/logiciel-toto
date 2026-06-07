@@ -461,47 +461,59 @@
         .date-ligne {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: center;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
+            gap: 1rem;
         }
         .date-ligne .gauche {
-            flex: 1;
-            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .date-ligne .droite {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex: 1;
-            min-width: 200px;
-            text-align: right;
+            gap: 8px;
         }
         .heure-ligne {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: center;
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
+            gap: 1rem;
         }
         .heure-ligne .gauche {
-            flex: 1;
-            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .heure-ligne .droite {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             flex: 1;
-            min-width: 200px;
-            text-align: right;
+            gap: 8px;
         }
         .arrivee-ligne {
             margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .inline-champ-simple {
             background: transparent;
             border: none;
             border-bottom: 1px solid #c0a080;
-            padding: 4px 8px;
+            padding: 6px 8px;
             font-family: inherit;
             font-size: 0.85rem;
-            min-width: 150px;
+            min-width: 140px;
             color: #2C1810;
+            flex-shrink: 1;
         }
         .inline-champ-simple:focus {
             outline: none;
@@ -537,11 +549,13 @@
             .header-contrat { margin-top: -15px; margin-bottom: 15px; }
             .infos-legales { font-size: 0.55rem; }
             .select-style { font-size: 0.75rem; }
-            .date-ligne { flex-direction: column; gap: 8px; }
-            .date-ligne .droite { text-align: left; }
-            .heure-ligne { flex-direction: column; gap: 8px; }
-            .heure-ligne .droite { text-align: left; }
+            .date-ligne { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .date-ligne .droite { justify-content: flex-start; }
+            .heure-ligne { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .heure-ligne .droite { justify-content: flex-start; }
+            .arrivee-ligne { flex-wrap: wrap; }
             .contrat-selector { flex-direction: column; align-items: center; }
+            .inline-champ-simple { min-width: 100px; }
         }
     </style>
 </head>
@@ -1018,7 +1032,6 @@
                     }
                     
                     sauvegarderToutesSignatures(num);
-                    // SAUVEGARDER LES DONNÉES POUR LA FACTURE
                     const donneesFacture = sauvegarderDonneesPourFacture(num);
                     
                     afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé ! Les données ont été sauvegardées pour la facture.`);
