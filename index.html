@@ -195,12 +195,14 @@
             margin-bottom: 1.2rem;
             border-left: 3px solid;
             padding-left: 0.8rem;
+            text-align: justify;
         }
         .doc-ligne {
             margin-bottom: 0.8rem;
             display: flex;
             flex-wrap: wrap;
             align-items: baseline;
+            text-align: justify;
         }
         .doc-label {
             font-weight: 700;
@@ -239,6 +241,19 @@
             padding: 8px 0;
             text-align: justify;
         }
+        .select-style {
+            display: inline-block;
+            padding: 4px 8px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: #fff9ef;
+            border: 1px solid #c0a080;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 0 4px;
+            color: #2C1810;
+        }
         .signature-container {
             display: flex;
             gap: 1.5rem;
@@ -267,6 +282,15 @@
             height: auto;
             background-color: #fff;
             touch-action: none;
+        }
+        .signature-img {
+            border: 1px solid #d4b48c;
+            border-radius: 12px;
+            background: white;
+            width: 100%;
+            height: auto;
+            max-height: 150px;
+            object-fit: contain;
         }
         .sign-actions {
             margin-top: 0.5rem;
@@ -401,6 +425,59 @@
             border-top: 1px solid #d4b48c;
             padding-top: 0.8rem;
         }
+        .artiste-ligne {
+            margin: 15px 0 10px 0;
+            text-align: justify;
+        }
+        .date-ligne {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .date-ligne .gauche {
+            flex: 1;
+            min-width: 200px;
+        }
+        .date-ligne .droite {
+            flex: 1;
+            min-width: 200px;
+            text-align: right;
+        }
+        .heure-ligne {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .heure-ligne .gauche {
+            flex: 1;
+            min-width: 200px;
+        }
+        .heure-ligne .droite {
+            flex: 1;
+            min-width: 200px;
+            text-align: right;
+        }
+        .arrivee-ligne {
+            margin-bottom: 12px;
+        }
+        .inline-champ-simple {
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #c0a080;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            min-width: 150px;
+            color: #2C1810;
+        }
+        .inline-champ-simple:focus {
+            outline: none;
+            border-bottom-width: 2px;
+        }
         @media (max-width: 800px) {
             body { padding: 1rem; }
             .titre-principal { font-size: 1.5rem; }
@@ -412,6 +489,11 @@
             .contrat-badge { font-size: 0.75rem; padding: 0.2rem 1rem; }
             .header-contrat { margin-top: -15px; margin-bottom: 15px; }
             .infos-legales { font-size: 0.55rem; }
+            .select-style { font-size: 0.75rem; }
+            .date-ligne { flex-direction: column; gap: 8px; }
+            .date-ligne .droite { text-align: left; }
+            .heure-ligne { flex-direction: column; gap: 8px; }
+            .heure-ligne .droite { text-align: left; }
         }
     </style>
 </head>
@@ -440,9 +522,8 @@
 <script>
     let currentContrat = 0;
     let signatureCanvas = {};
-    let currentTitre = "DU COUP on vient chez vous";
+    let currentTitre = "";
 
-    // Stockage temporaire des signatures sauvegardées
     let signaturesSauvegardees = {};
 
     const titresPossibles = [
@@ -451,6 +532,8 @@
         "COMME SUR DES ROULETTES",
         "DÉLICIEUSEMENT MABOUL"
     ];
+
+    const nbArtistesPossibles = ["1", "2", "3", "4", "5"];
 
     function toggleDropdown() {
         document.getElementById("contratDropdown").classList.toggle("show");
@@ -466,9 +549,7 @@
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
         
-        // Vérifier si une signature a déjà été sauvegardée pour ce canvas
         if (signaturesSauvegardees[canvasId]) {
-            // Restaurer la signature depuis l'image sauvegardée
             const img = new Image();
             img.onload = function() {
                 const ctx = canvas.getContext('2d');
@@ -482,7 +563,6 @@
         canvas.width = rect.width;
         canvas.height = rect.height;
         
-        // Si pas de signature sauvegardée, on remet à blanc
         if (!signaturesSauvegardees[canvasId]) {
             ctx.fillStyle = 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -545,7 +625,6 @@
             ctx.fillStyle = 'white';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.beginPath();
-            // Supprimer la signature sauvegardée
             delete signaturesSauvegardees[canvasId];
         }};
     }
@@ -557,27 +636,21 @@
         }
     };
     
-    // Fonction pour sauvegarder une signature
     function sauvegarderSignature(canvasId) {
         const canvas = document.getElementById(canvasId);
         if (canvas) {
-            // Convertir le canvas en image base64
             signaturesSauvegardees[canvasId] = canvas.toDataURL('image/png');
         }
     }
     
-    // Fonction pour sauvegarder TOUTES les signatures du contrat
     function sauvegarderToutesSignatures(contratNum) {
         if (contratNum === 1) {
             sauvegarderSignature('sig1_org');
-            sauvegarderSignature('sig1_rec');
         } else {
-            sauvegarderSignature('sig2_diff');
-            sauvegarderSignature('sig2_rec');
+            sauvegarderSignature('sig2_org');
         }
     }
     
-    // Fonction pour récupérer tous les champs du contrat
     function recupererDonneesContrat(contratNum) {
         const donnees = {
             contrat: contratNum,
@@ -586,12 +659,16 @@
             champs: {}
         };
         
-        // Récupérer tous les champs contenteditable
-        const champs = document.querySelectorAll('.doc-champ');
+        const champs = document.querySelectorAll('.doc-champ, .inline-champ-simple');
         champs.forEach((champ, index) => {
-            const label = champ.parentElement?.querySelector('.doc-label')?.innerText || `champ_${index}`;
+            const label = champ.getAttribute('data-label') || `champ_${index}`;
             donnees.champs[label] = champ.innerText;
         });
+        
+        const selectSpectacle = document.getElementById(`selectSpectacle${contratNum}`);
+        const selectArtistes = document.getElementById(`selectArtistes${contratNum}`);
+        if (selectSpectacle && selectSpectacle.value) donnees.spectacleChoisi = selectSpectacle.value;
+        if (selectArtistes && selectArtistes.value) donnees.nbArtistes = selectArtistes.value;
         
         return donnees;
     }
@@ -620,9 +697,8 @@
             cb.checked = !cb.checked;
             if (cb.checked) {
                 updateTimestamp(contratNum);
-                // Quand on coche la case, on sauvegarde automatiquement les signatures
                 sauvegarderToutesSignatures(contratNum);
-                afficherMessage('✍️ Signatures sauvegardées !');
+                afficherMessage('✍️ Signature sauvegardée !');
             }
         }
     };
@@ -633,11 +709,19 @@
     }, 1000);
 
     function changerTitre(nouveauTitre, contratNum) {
-        currentTitre = nouveauTitre;
         const titreSpan = document.getElementById(`titreSpectacle${contratNum}`);
         if (titreSpan) titreSpan.innerText = nouveauTitre;
         const dropTitre = document.getElementById(`dropdownTitre${contratNum}`);
         if (dropTitre) dropTitre.style.display = 'none';
+        
+        const selectSpectacle = document.getElementById(`selectSpectacle${contratNum}`);
+        if (selectSpectacle && selectSpectacle.querySelector(`option[value="${nouveauTitre}"]`)) {
+            selectSpectacle.value = nouveauTitre;
+        }
+        const selectSpectacleBis = document.getElementById(`selectSpectacle${contratNum}_bis`);
+        if (selectSpectacleBis && selectSpectacleBis.querySelector(`option[value="${nouveauTitre}"]`)) {
+            selectSpectacleBis.value = nouveauTitre;
+        }
     }
 
     function toggleTitreDropdown(contratNum) {
@@ -651,6 +735,53 @@
         const zone = document.getElementById('zoneContrat');
         const card = document.getElementById('zoneContrat');
         
+        const optionsTitres = `<option value="" selected disabled>-- Choisir un spectacle --</option>` + titresPossibles.map(t => `<option value="${t.replace(/"/g, '&quot;')}">${t}</option>`).join('');
+        const optionsArtistes = `<option value="" selected disabled>-- Choisir --</option>` + nbArtistesPossibles.map(n => `<option value="${n}">${n}</option>`).join('');
+        
+        const article1HTML = `
+            <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
+                <p><strong>ARTICLE 1 – DATE ET LIEU</strong></p>
+                <div class="date-ligne">
+                    <span class="gauche"><strong>Date :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Date" placeholder="JJ/MM/AAAA"></span></span>
+                    <span class="droite"><strong>Nombre de représentations :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Nombre représentations" placeholder="1"></span></span>
+                </div>
+                <div class="heure-ligne">
+                    <span class="gauche"><strong>Durée :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Durée" placeholder="ex: 1h30"></span></span>
+                    <span class="droite"><strong>Heure de passage :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Heure passage" placeholder="15H30"></span></span>
+                </div>
+                <div class="arrivee-ligne">
+                    <strong>Arrivée des artistes :</strong> <span class="inline-champ-simple" contenteditable="true" data-label="Arrivée artistes" placeholder="HH:MM"></span>
+                </div>
+            </div>
+        `;
+
+        const conditionsParticulieresStandard = `
+            <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
+                <p><strong>CONDITIONS PARTICULIERES</strong></p>
+                <div class="texte-fixe">
+                    Le présent contrat est conclu pour une durée déterminée correspondant à la ou les représentations prévues à l’article 1.<br>
+                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu à l’article 2, sauf cas de force majeure dûment reconnu par la législation française.<br>
+                    En cas d’annulation par l’Artiste (ou la compagnie), celui-ci s’engage à proposer une date de report dans un délai raisonnable. À défaut d’accord, le contrat sera résilié sans indemnité.<br>
+                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.<br>
+                    Le présent contrat constitue l’intégralité de l’accord entre les parties et prévaut sur tout document antérieur. Aucune modification ne sera valable sans avenant signé par les deux parties.
+                </div>
+            </div>
+        `;
+
+        const conditionsParticulieresRoulotte = `
+            <div class="doc-section" style="border-left-color: var(--couleur-contrat${num});">
+                <p><strong>CONDITIONS PARTICULIERES</strong></p>
+                <div class="texte-fixe">
+                    Le présent contrat est conclu pour une durée déterminée correspondant à la ou les représentations prévues à l’article 1.<br>
+                    Une attention particulière sera portée à la stabilité et à l’accessibilité de l’emplacement prévu pour accueillir la roulotte et son espace scénique.<br>
+                    Toute annulation par l’Organisateur moins de 30 jours avant la date de la représentation entraînera le paiement intégral du montant prévu à l’article 2, sauf cas de force majeure dûment reconnu par la législation française.<br>
+                    En cas d’annulation par l’Artiste (ou la compagnie), celui-ci s’engage à proposer une date de report dans un délai raisonnable. À défaut d’accord, le contrat sera résilié sans indemnité.<br>
+                    Tout litige relatif à l’exécution ou à l’interprétation du présent contrat sera soumis aux tribunaux compétents du Tarn, même en cas de pluralité de défendeurs ou d’appel en garantie.<br>
+                    Le présent contrat constitue l’intégralité de l’accord entre les parties et prévaut sur tout document antérieur. Aucune modification ne sera valable sans avenant signé par les deux parties.
+                </div>
+            </div>
+        `;
+        
         if (num === 1) {
             card.style.borderLeftColor = 'var(--couleur-contrat1)';
             zone.innerHTML = `<!-- CONTRAT 1 - SANS ROULOTTE -->
@@ -660,7 +791,7 @@
                     <div class="header-contrat">
                         <div class="contrat-badge">✦ CONTRAT ✦</div>
                         <div>
-                            <span id="titreSpectacle1" class="titre-spectacle relative" onclick="toggleTitreDropdown(1)">${currentTitre}</span>
+                            <span id="titreSpectacle1" class="titre-spectacle relative" onclick="toggleTitreDropdown(1)">DU COUP on vient chez vous</span>
                             <div id="dropdownTitre1" class="dropdown-titre" style="display:none;">
                                 ${titresPossibles.map(t => `<a onclick="changerTitre('${t.replace(/'/g, "\\'")}', 1)">${t}</a>`).join('')}
                             </div>
@@ -673,21 +804,23 @@
                         <div class="doc-ligne"><span class="doc-label">Téléphone :</span> <div class="doc-champ" contenteditable="true" placeholder="06 XX XX XX XX"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Email :</span> <div class="doc-champ" contenteditable="true" placeholder="exemple@email.com"></div></div>
                         <div class="doc-ligne"><span class="doc-label">Qualité :</span> <div class="doc-champ" contenteditable="true" placeholder="Président, trésorier..."></div></div>
-                        <p><strong>Ci-après "l'Organisateur"</strong> <span style="margin-left: 50px;"><strong>06 71 52 50 89</strong></span></p>
+                    </div>
+                    <div class="artiste-ligne">
+                        <strong>Artiste :</strong> <span id="artisteNom1" style="font-weight:500;">À définir</span>
+                    </div>
+                    <div class="texte-fixe">
+                        Thomas FABRE, responsable du spectacle « <select id="selectSpectacle1" class="select-style">${optionsTitres}</select> » produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes.
+                    </div>
+                    <div class="texte-fixe">
+                        <strong>D'autre part.</strong>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>ET :</strong></p>
-                        <div class="doc-ligne"><span class="doc-label">Compagnie / Artiste :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom de la compagnie"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Représentée par :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom du responsable"></div></div>
-                        <p><strong>Ci-après "l'Artiste"</strong></p>
+                        <p><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle1_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes1" class="select-style">${optionsArtistes}</select> artistes aux conditions suivantes :</strong></p>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>ARTICLE 1 – DATE ET LIEU</strong></p>
-                        <div class="doc-ligne"><span class="doc-label">Date :</span> <div class="doc-champ" contenteditable="true" placeholder="JJ/MM/AAAA"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Lieu :</span> <div class="doc-champ" contenteditable="true" placeholder="Salle, adresse"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Heure arrivée :</span> <div class="doc-champ" contenteditable="true" placeholder="HH:MM"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Heure début :</span> <div class="doc-champ" contenteditable="true" placeholder="HH:MM"></div></div>
+                        <p><strong>Lieu de la représentation :</strong> <span class="doc-champ" contenteditable="true" placeholder="à remplir" style="display: inline-block; min-width: 250px;"></span></p>
                     </div>
+                    ${article1HTML}
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
                         <p><strong>ARTICLE 2 – CONDITIONS FINANCIÈRES</strong></p>
                         <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
@@ -699,14 +832,11 @@
                         <p><strong>CONDITIONS TECHNIQUES</strong></p>
                         <div class="texte-fixe">Sur votre scène ou podium de 6 mètres de façade sur 5 mètres de profondeur minimum. Une prise de 16 A.</div>
                     </div>
-                    <div class="doc-section" style="border-left-color: var(--couleur-contrat1);">
-                        <p><strong>CONDITIONS PARTICULIERES</strong></p>
-                        <div class="texte-fixe">Mis à part les cas de force majeur reconnus par la législation, en cas de dédit, la partie défaillante sera redevable du montant du contrat ou celui-ci sera reporté d’un commun accord à une date ultérieure.<br>Dans le cas de contestation, les tribunaux du Tarn seront seuls compétents.<br>Pas de Droits d'Auteurs sur ce spectacle (oeuvre collective RECRE MAGIC non déposée).</div>
-                    </div>
+                    ${conditionsParticulieresStandard}
                     <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Ville"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="Date"></div></div>
                     <div class="signature-container">
                         <div class="signature-box"><h4>Signature Organisateur</h4><canvas id="sig1_org" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig1_org')">Effacer</button></div></div>
-                        <div class="signature-box"><h4>Signature Récré Magic</h4><canvas id="sig1_rec" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig1_rec')">Effacer</button></div></div>
+                        <div class="signature-box"><h4>Signature Récré Magic</h4><img src="image/signature.png" alt="Signature Récré Magic" class="signature-img"></div>
                     </div>
                     <div class="validation-block">
                         <div class="checkbox-line" onclick="toggleCheckbox(1)"><input type="checkbox" id="check1"><label>LU ET APPROUVÉ – J'accepte les conditions.</label></div>
@@ -723,6 +853,16 @@
                 </div>
             </div>
             <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
+            
+            setTimeout(() => {
+                const select1 = document.getElementById('selectSpectacle1');
+                const select1bis = document.getElementById('selectSpectacle1_bis');
+                if (select1 && select1bis) {
+                    select1.addEventListener('change', () => { if(select1.value) select1bis.value = select1.value; });
+                    select1bis.addEventListener('change', () => { if(select1bis.value) select1.value = select1bis.value; });
+                }
+                initSignatureCanvas('sig1_org');
+            }, 50);
         } else {
             card.style.borderLeftColor = 'var(--couleur-contrat2)';
             zone.innerHTML = `<!-- CONTRAT 2 - ROULOTTE -->
@@ -739,32 +879,49 @@
                         </div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>ENTRE :</strong></p>
-                        <div class="texte-fixe">Ci-dessus dénommé le Diffuseur d'une part, et :<br>Thomas FABRE, responsable du spectacle "Du coup, on revient chez vous" produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes<br><strong>Port. 06 37 35 85 62</strong></div>
+                        <p><strong>ENTRE LES SOUSSIGNÉS :</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Organisateur :</span> <div class="doc-champ" contenteditable="true" placeholder="Nom, prénom"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Adresse :</span> <div class="doc-champ" contenteditable="true" placeholder="Numéro, rue, code postal"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Téléphone :</span> <div class="doc-champ" contenteditable="true" placeholder="06 XX XX XX XX"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Email :</span> <div class="doc-champ" contenteditable="true" placeholder="exemple@email.com"></div></div>
+                        <div class="doc-ligne"><span class="doc-label">Qualité :</span> <div class="doc-champ" contenteditable="true" placeholder="Président, trésorier..."></div></div>
+                    </div>
+                    <div class="artiste-ligne">
+                        <strong>Artiste :</strong> <span id="artisteNom2" style="font-weight:500;">À définir</span>
+                    </div>
+                    <div class="texte-fixe">
+                        Thomas FABRE, responsable du spectacle « <select id="selectSpectacle2" class="select-style">${optionsTitres}</select> » produit par l'Association CAPIS qui règlera les charges sociales et fiscales des artistes <strong>avec nos roulottes et son espace scénique</strong>.
+                    </div>
+                    <div class="texte-fixe">
+                        <strong>D'autre part.</strong>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>SPECTACLE :</strong> 3 artistes</p>
-                        <div class="doc-ligne"><span class="doc-label">Lieu :</span> <div class="doc-champ" contenteditable="true" placeholder="Parc Mauresque"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Date :</span> <div class="doc-champ" contenteditable="true" placeholder="Mercredi 22 juillet 2026"></div></div>
-                        <div class="doc-ligne"><span class="doc-label">Horaire :</span> <div class="doc-champ" contenteditable="true" placeholder="20h30"></div></div>
+                        <p><strong>L'ORGANISATEUR fait l'achat du spectacle « <select id="selectSpectacle2_bis" class="select-style">${optionsTitres}</select> » présenté par <select id="selectArtistes2" class="select-style">${optionsArtistes}</select> artistes aux conditions suivantes :</strong></p>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>FINANCES</strong></p>
-                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="1500.00"> €</div></div>
-                        <div class="doc-ligne"><span class="doc-label">Défraiements :</span> <div class="doc-champ" contenteditable="true" placeholder="3 plateaux soir"></div></div>
+                        <p><strong>Lieu de la représentation :</strong> <span class="doc-champ" contenteditable="true" placeholder="à remplir" style="display: inline-block; min-width: 250px;"></span></p>
+                    </div>
+                    ${article1HTML}
+                    <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
+                        <p><strong>ARTICLE 2 – CONDITIONS FINANCIÈRES</strong></p>
+                        <div class="doc-ligne"><span class="doc-label">Montant HT :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">TVA 5,5% :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">Total TTC :</span> <div class="doc-champ" contenteditable="true" placeholder="0,00"> €</div></div>
+                        <div class="doc-ligne"><span class="doc-label">Mode de règlement :</span> <div class="doc-champ" contenteditable="true" placeholder="Chèque, virement"></div></div>
                     </div>
                     <div class="doc-section" style="border-left-color: var(--couleur-contrat2);">
-                        <p><strong>CONDITIONS PARTICULIERES</strong></p>
-                        <div class="texte-fixe">Annulation : météo défavorable → contrat dû. Report possible le lendemain. Tribunaux du Tarn compétents.</div>
+                        <p><strong>CONDITIONS TECHNIQUES</strong></p>
+                        <div class="texte-fixe">Emplacement plat de 15m par 20m, prise 16A.</div>
                     </div>
-                    <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Labastide Gabausse"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="29 avril 2026"></div></div>
+                    ${conditionsParticulieresRoulotte}
+                    <div class="doc-ligne"><span class="doc-label">Fait à :</span> <div class="doc-champ" contenteditable="true" placeholder="Ville"></div> <span class="doc-label">le :</span> <div class="doc-champ" contenteditable="true" placeholder="Date"></div></div>
                     <div class="signature-container">
-                        <div class="signature-box"><h4>LE DIFFUSEUR</h4><canvas id="sig2_diff" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig2_diff')">Effacer</button></div></div>
-                        <div class="signature-box"><h4>RECRE MAGIC</h4><canvas id="sig2_rec" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig2_rec')">Effacer</button></div></div>
+                        <div class="signature-box"><h4>Signature Organisateur</h4><canvas id="sig2_org" width="400" height="150"></canvas><div class="sign-actions"><button class="sign-btn" onclick="clearSignature('sig2_org')">Effacer</button></div></div>
+                        <div class="signature-box"><h4>Signature Récré Magic</h4><img src="image/signature.png" alt="Signature Récré Magic" class="signature-img"></div>
                     </div>
                     <div class="validation-block">
-                        <div class="checkbox-line" onclick="toggleCheckbox(2)"><input type="checkbox" id="check2"><label>LU ET APPROUVÉ</label></div>
-                        <div class="legal-mention" style="border-left-color: var(--couleur-contrat2);">Signature électronique.</div>
+                        <div class="checkbox-line" onclick="toggleCheckbox(2)"><input type="checkbox" id="check2"><label>LU ET APPROUVÉ – J'accepte les conditions.</label></div>
+                        <div class="legal-mention" style="border-left-color: var(--couleur-contrat2);">Signature + case cochée valent acceptation électronique (art. 1366 Code civil).</div>
                         <div class="timestamp" id="ts2">Horodatage : --/--/---- --:--</div>
                     </div>
                     <hr>
@@ -777,17 +934,17 @@
                 </div>
             </div>
             <button class="btn-save" id="saveBtn">💾 Valider et sauvegarder le contrat</button>`;
+            
+            setTimeout(() => {
+                const select1 = document.getElementById('selectSpectacle2');
+                const select1bis = document.getElementById('selectSpectacle2_bis');
+                if (select1 && select1bis) {
+                    select1.addEventListener('change', () => { if(select1.value) select1bis.value = select1.value; });
+                    select1bis.addEventListener('change', () => { if(select1bis.value) select1.value = select1bis.value; });
+                }
+                initSignatureCanvas('sig2_org');
+            }, 50);
         }
-        
-        setTimeout(() => {
-            if (num === 1) {
-                initSignatureCanvas('sig1_org');
-                initSignatureCanvas('sig1_rec');
-            } else {
-                initSignatureCanvas('sig2_diff');
-                initSignatureCanvas('sig2_rec');
-            }
-        }, 100);
         
         setTimeout(() => {
             const saveBtn = document.getElementById('saveBtn');
@@ -802,21 +959,11 @@
                         return; 
                     }
                     
-                    // Sauvegarder les signatures une dernière fois
                     sauvegarderToutesSignatures(num);
-                    
-                    // Récupérer toutes les données du contrat
                     const donnees = recupererDonneesContrat(num);
-                    
-                    // Afficher un résumé dans la console (pour le débogage)
                     console.log('📄 CONTRAT VALIDÉ :', donnees);
-                    console.log('🖼️ SIGNATURES :', signaturesSauvegardees);
-                    
-                    // Afficher un message de succès avec les infos
-                    afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé et sauvegardé ! ${Object.keys(signaturesSauvegardees).length} signature(s) enregistrée(s).`);
-                    
-                    // Ici, plus tard, tu pourras ajouter l'envoi par email
-                    // en utilisant les données de 'donnees' et 'signaturesSauvegardees'
+                    console.log('🖼️ SIGNATURE ORGANISATEUR :', signaturesSauvegardees);
+                    afficherMessage(`✅ Contrat ${num === 1 ? 'SANS ROULOTTE' : 'ROULOTTE'} validé et sauvegardé ! Signature organisateur enregistrée.`);
                 };
             }
         }, 150);
