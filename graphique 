@@ -1,0 +1,232 @@
+// ===== DONNÉES EXEMPLES =====
+const documentsData = [
+    {
+        id: 1,
+        type: 'devis',
+        name: 'Devis - Rénovation complète',
+        client: 'Jean Martin',
+        date: '2026-08-20',
+        montant: '12 450 €',
+        status: 'en-attente'
+    },
+    {
+        id: 2,
+        type: 'contrat',
+        name: 'Contrat - Maintenance IT',
+        client: 'Sophie Dubois',
+        date: '2026-08-18',
+        montant: '3 600 €/mois',
+        status: 'accepte'
+    },
+    {
+        id: 3,
+        type: 'devis',
+        name: 'Devis - Aménagement bureau',
+        client: 'Lucas Moreau',
+        date: '2026-08-15',
+        montant: '8 200 €',
+        status: 'refuse'
+    },
+    {
+        id: 4,
+        type: 'contrat',
+        name: 'Contrat - Prestation marketing',
+        client: 'Emma Lefèvre',
+        date: '2026-08-12',
+        montant: '5 000 €',
+        status: 'en-attente'
+    },
+    {
+        id: 5,
+        type: 'devis',
+        name: 'Devis - Équipement cuisine',
+        client: 'Thomas Bernard',
+        date: '2026-08-10',
+        montant: '3 750 €',
+        status: 'accepte'
+    }
+];
+
+// ===== RÉFÉRENCES DOM =====
+const documentsList = document.getElementById('documentsList');
+const docTypeFilter = document.getElementById('docTypeFilter');
+const docStatusFilter = document.getElementById('docStatusFilter');
+const previewModal = document.getElementById('previewModal');
+const modalBody = document.getElementById('modalBody');
+const closeModal = document.getElementById('closeModal');
+const uploadBtn = document.getElementById('uploadBtn');
+
+let currentDocs = [...documentsData];
+
+// ===== RENDU DES DOCUMENTS =====
+function renderDocuments(docs) {
+    if (!docs || docs.length === 0) {
+        documentsList.innerHTML = `
+            <div class="empty-state">
+                <p style="text-align:center;color:var(--gray-500);padding:2rem;">
+                    Aucun document ne correspond à vos critères.
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    documentsList.innerHTML = docs.map(doc => `
+        <div class="document-item ${doc.type}" data-id="${doc.id}">
+            <div class="doc-info">
+                <div class="doc-icon">${doc.type === 'devis' ? '📋' : '📑'}</div>
+                <div class="doc-details">
+                    <div class="doc-name">${doc.name}</div>
+                    <div class="doc-meta">
+                        <span>👤 ${doc.client}</span>
+                        <span>📅 ${formatDate(doc.date)}</span>
+                        <span>💰 ${doc.montant}</span>
+                        <span class="doc-status ${doc.status}">${getStatusLabel(doc.status)}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="doc-actions">
+                <button class="btn-view" data-id="${doc.id}">Voir</button>
+                <button class="btn-download" data-id="${doc.id}">Télécharger</button>
+            </div>
+        </div>
+    `).join('');
+
+    // Écouteurs sur les boutons "Voir"
+    document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = parseInt(btn.dataset.id);
+            const doc = docs.find(d => d.id === id);
+            if (doc) openModal(doc);
+        });
+    });
+
+    // Écouteurs sur les boutons "Télécharger"
+    document.querySelectorAll('.btn-download').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = parseInt(btn.dataset.id);
+            const doc = docs.find(d => d.id === id);
+            if (doc) downloadDocument(doc);
+        });
+    });
+
+    // Écouteur sur l'élément entier pour ouvrir la modale
+    document.querySelectorAll('.document-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const id = parseInt(item.dataset.id);
+            const doc = docs.find(d => d.id === id);
+            if (doc) openModal(doc);
+        });
+    });
+}
+
+// ===== UTILITAIRES =====
+function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    });
+}
+
+function getStatusLabel(status) {
+    const map = {
+        'en-attente': 'En attente',
+        'accepte': 'Accepté',
+        'refuse': 'Refusé'
+    };
+    return map[status] || status;
+}
+
+function getStatusEmoji(status) {
+    const map = {
+        'en-attente': '⏳',
+        'accepte': '✅',
+        'refuse': '❌'
+    };
+    return map[status] || '📄';
+}
+
+// ===== FILTRES =====
+function filterDocuments() {
+    const type = docTypeFilter.value;
+    const status = docStatusFilter.value;
+
+    let filtered = documentsData.filter(doc => {
+        const matchType = type === 'all' || doc.type === type;
+        const matchStatus = status === 'all' || doc.status === status;
+        return matchType && matchStatus;
+    });
+
+    currentDocs = filtered;
+    renderDocuments(filtered);
+}
+
+docTypeFilter.addEventListener('change', filterDocuments);
+docStatusFilter.addEventListener('change', filterDocuments);
+
+// ===== MODALE =====
+function openModal(doc) {
+    modalBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+                <span style="font-size:2rem;">${doc.type === 'devis' ? '📋' : '📑'}</span>
+                <h2 style="font-size:1.25rem;font-weight:600;">${doc.name}</h2>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;background:var(--gray-50);padding:1rem;border-radius:var(--radius);">
+                <div><strong>Client :</strong> ${doc.client}</div>
+                <div><strong>Date :</strong> ${formatDate(doc.date)}</div>
+                <div><strong>Montant :</strong> ${doc.montant}</div>
+                <div><strong>Statut :</strong> ${getStatusEmoji(doc.status)} ${getStatusLabel(doc.status)}</div>
+            </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
+                <button class="btn btn-primary" onclick="alert('Action : Approuver le document')">✅ Approuver</button>
+                <button class="btn btn-secondary" style="background:var(--gray-200);color:var(--gray-700);" onclick="alert('Action : Refuser le document')">❌ Refuser</button>
+                <button class="btn btn-secondary" style="background:var(--gray-200);color:var(--gray-700);" onclick="alert('Téléchargement du document...')">📥 Télécharger</button>
+            </div>
+        </div>
+    `;
+    previewModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModalFn() {
+    previewModal.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+closeModal.addEventListener('click', closeModalFn);
+previewModal.querySelector('.modal-overlay').addEventListener('click', closeModalFn);
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModalFn();
+});
+
+// ===== TÉLÉCHARGEMENT =====
+function downloadDocument(doc) {
+    alert(`📥 Téléchargement du document : ${doc.name}`);
+    // Simuler un téléchargement
+    // window.location.href = `/api/download/${doc.id}`;
+}
+
+// ===== UPLOAD =====
+uploadBtn.addEventListener('click', () => {
+    alert('📤 Fonction d\'import de document (à implémenter)');
+    // Simuler un upload
+    const newDoc = {
+        id: Date.now(),
+        type: 'devis',
+        name: `Devis - Nouveau projet ${new Date().toLocaleDateString()}`,
+        client: 'Client inconnu',
+        date: new Date().toISOString().split('T')[0],
+        montant: '0 €',
+        status: 'en-attente'
+    };
+    documentsData.unshift(newDoc);
+    filterDocuments();
+});
+
+// ===== INITIALISATION =====
+renderDocuments(documentsData);
